@@ -203,6 +203,7 @@
             background: color-mix(in srgb, var(--c, var(--text)) 14%, transparent);
             flex-shrink: 0;
         }
+        .tile.solid { background: var(--c); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
         .tile.logo { background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); overflow: hidden; }
         .tile.logo img { width: 100%; height: 100%; display: block; }
         .row-text { flex: 1; min-width: 0; }
@@ -385,9 +386,10 @@
             share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
             file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/>',
             grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+            briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
             tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
         };
-        const COLOR = { zalo: '#0068ff', messenger: '#0a7cff', globe: '#38bdf8', phone: '#22c55e', mail: '#f59e0b', bank: '#8b5cf6', wallet: '#d6336c', tool: '#14b8a6', file: '#38bdf8', grid: '#a78bfa' };
+        const COLOR = { zalo: '#0068ff', messenger: '#0a7cff', globe: '#38bdf8', phone: '#22c55e', mail: '#f59e0b', bank: '#8b5cf6', briefcase: '#6366f1', wallet: '#d6336c', tool: '#14b8a6', file: '#38bdf8', grid: '#a78bfa' };
 
         function icon(name, size = 20) {
             if (BRAND[name]) {
@@ -395,7 +397,10 @@
             }
             return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[name] || UI.globe}</svg>`;
         }
+        /* Brands whose app icon is a solid block: filled tile, white mark */
+        const SOLID = { zalo: ['#0068ff', 30], tiktok: ['#000000', 21] };
         function tile(name, logo) {
+            if (SOLID[name]) return `<span class="tile solid" style="--c:${SOLID[name][0]}">${icon(name, SOLID[name][1])}</span>`;
             if (logo) return `<span class="tile logo"><img src="${esc(logo)}" alt="" width="42" height="42" loading="lazy"></span>`;
             return `<span class="tile"${COLOR[name] ? ` style="--c:${COLOR[name]}"` : ''}>${icon(name, 21)}</span>`;
         }
