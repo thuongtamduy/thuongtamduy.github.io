@@ -613,7 +613,7 @@
                         <ul class="list">
                             ${payments.map((p, i) => p.qr
                                 ? row({ icon: p.icon || 'bank', logo: p.logo, title: p.name, sub: p.account, attrs: `data-pay="${i}"` })
-                                : row({ icon: p.icon || 'wallet', title: p.name, sub: p.value, href: p.url })).join('')}
+                                : row({ icon: p.icon || 'wallet', logo: p.logo, title: p.name, sub: p.value, href: p.url })).join('')}
                         </ul>
                     </div>
                 </section>

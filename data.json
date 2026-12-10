@@ -60,7 +60,15 @@
       "name": "MOMO",
       "value": "me.momo.vn/thuongtamduy",
       "url": "https://me.momo.vn/thuongtamduy",
-      "icon": "wallet"
+      "icon": "wallet",
+      "logo": "assets/banks/momo.png"
+    },
+    {
+      "name": "MOMO",
+      "icon": "bank",
+      "logo": "assets/banks/momo.png",
+      "account": "0968046804",
+      "qr": "https://img.vietqr.io/image/momo-0968046804-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "Vietcombank",
