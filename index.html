@@ -263,7 +263,7 @@
         }
         .dlg-body { padding: 16px 20px 20px; }
         .qr {
-            display: block; width: 100%; aspect-ratio: 1 / 1.1;
+            display: block; width: 100%; aspect-ratio: 1;
             object-fit: contain;
             border-radius: 16px;
             background: #fff;
@@ -302,7 +302,9 @@
             cursor: pointer;
         }
         .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-        .dlg-foot { display: flex; justify-content: center; margin-top: 12px; }
+        .dlg-foot { display: flex; gap: 10px; margin-top: 10px; }
+        .dlg-foot .btn { flex: 1; justify-content: center; height: 42px; }
+        .btn[disabled] { opacity: .6; cursor: progress; }
 
         /* ---------- Toast ---------- */
         .toast {
@@ -357,7 +359,8 @@
             </dl>
             <button class="btn block" type="button" id="qr-copy"></button>
             <div class="dlg-foot">
-                <a class="btn ghost" id="qr-open" target="_blank" rel="noopener"></a>
+                <button class="btn ghost" type="button" id="qr-save"></button>
+                <button class="btn ghost" type="button" id="qr-share" hidden></button>
             </div>
         </div>
     </dialog>
@@ -462,15 +465,101 @@
             b.innerHTML = icon('copy', 18);
             b.addEventListener('click', () => copy($(b.dataset.copy).textContent));
         });
-        $('qr-open').innerHTML = icon('download', 16) + 'Mở ảnh QR';
+        $('qr-save').innerHTML = icon('download', 16) + 'Lưu ảnh';
+        $('qr-share').innerHTML = icon('share', 16) + 'Chia sẻ';
         dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+        /* QR card image: drawn on a canvas so it can be saved or shared as one PNG */
+        const qrSrc = p => p.qr.replace(/-print\.\w+/, '-compact.svg');
+        const holderOf = p => p.holder || new URL(p.qr).searchParams.get('accountName') || '';
+        const loadImg = src => new Promise((ok, fail) => {
+            const im = new Image();
+            im.onload = () => ok(im); im.onerror = fail; im.src = src;
+        });
+        async function qrCard(p) {
+            const FONT = "'Be Vietnam Pro', system-ui, sans-serif";
+            await Promise.all(['500 30px', '700 48px'].map(f => document.fonts.load(`${f} 'Be Vietnam Pro'`).catch(() => {})));
+            const svg = await (await fetch(qrSrc(p))).text();
+            const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+            const [qr, logo] = await Promise.all([loadImg(svgUrl), p.logo ? loadImg(p.logo).catch(() => null) : null]);
+            URL.revokeObjectURL(svgUrl);
+
+            const W = 1080, H = 1440, c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const x = c.getContext('2d');
+            const bg = x.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#dbeafe'); bg.addColorStop(1, '#f1f5f9');
+            x.fillStyle = bg; x.fillRect(0, 0, W, H);
+
+            x.save();
+            x.shadowColor = 'rgba(15, 23, 42, .12)'; x.shadowBlur = 48; x.shadowOffsetY = 16;
+            x.fillStyle = '#fff'; x.beginPath(); x.roundRect(60, 60, 960, 1250, 48); x.fill();
+            x.restore();
+
+            const tx = logo ? 256 : 120;
+            if (logo) {
+                x.save(); x.beginPath(); x.roundRect(120, 116, 112, 112, 28); x.clip();
+                x.drawImage(logo, 120, 116, 112, 112); x.restore();
+                x.strokeStyle = '#e2e8f0'; x.lineWidth = 2;
+                x.beginPath(); x.roundRect(120, 116, 112, 112, 28); x.stroke();
+            }
+            x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+            x.fillStyle = '#0f172a'; x.font = `700 48px ${FONT}`; x.fillText(p.name, tx, 168);
+            x.fillStyle = '#64748b'; x.font = `500 30px ${FONT}`; x.fillText('Quét mã để chuyển khoản', tx, 212);
+            x.fillStyle = '#e2e8f0'; x.fillRect(120, 272, 840, 2);
+
+            x.drawImage(qr, 190, 300, 700, 700);
+
+            x.textAlign = 'center';
+            x.fillStyle = '#64748b'; x.font = `500 28px ${FONT}`;
+            x.fillText('Chủ tài khoản', W / 2, 1062);
+            x.fillText('Số tài khoản', W / 2, 1172);
+            x.fillStyle = '#0f172a'; x.font = `700 44px ${FONT}`;
+            x.fillText(holderOf(p), W / 2, 1116);
+            x.fillStyle = '#0369a1'; x.font = `700 58px ${FONT}`;
+            if ('letterSpacing' in x) x.letterSpacing = '3px';
+            x.fillText(p.account, W / 2, 1238);
+            if ('letterSpacing' in x) x.letterSpacing = '0px';
+
+            x.fillStyle = '#64748b'; x.font = `500 30px ${FONT}`;
+            x.fillText(location.hostname && location.hostname !== 'localhost' ? location.hostname : 'thuongtamduy.com', W / 2, 1378);
+
+            const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+            const slug = p.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            return new File([blob], `qr-${slug}-${p.account}.png`, { type: 'image/png' });
+        }
+        function download(file) {
+            const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        let current, cardPromise;
+        const canShareFiles = (() => {
+            try { return !!navigator.canShare?.({ files: [new File([''], 'x.png', { type: 'image/png' })] }); } catch { return false; }
+        })();
+        $('qr-share').hidden = !canShareFiles;
+        async function withCard(btn, fn) {
+            btn.disabled = true;
+            try { await fn(await cardPromise); }
+            catch (e) { if (e?.name !== 'AbortError') toast('Không tạo được ảnh, thử lại sau'); cardPromise = qrCard(current); cardPromise.catch(() => {}); }
+            finally { btn.disabled = false; }
+        }
+        $('qr-save').addEventListener('click', e => withCard(e.currentTarget, file => { download(file); toast('Đã lưu ảnh QR'); }));
+        $('qr-share').addEventListener('click', e => withCard(e.currentTarget, file => navigator.share({
+            files: [file],
+            title: 'Chuyển khoản ' + current.name,
+            text: `${current.name} - ${holderOf(current)} - ${current.account}`
+        })));
+
         function openQR(p) {
+            current = p;
             $('qr-title').textContent = p.name;
-            Object.assign($('qr-img'), { src: p.qr, alt: 'Mã QR chuyển khoản ' + p.name });
+            Object.assign($('qr-img'), { src: qrSrc(p), alt: 'Mã QR chuyển khoản ' + p.name });
             $('qr-bank').textContent = p.name;
-            $('qr-holder').textContent = p.holder || new URL(p.qr).searchParams.get('accountName') || '';
+            $('qr-holder').textContent = holderOf(p);
             $('qr-acct').textContent = p.account;
-            $('qr-open').href = p.qr;
+            cardPromise = qrCard(p);   /* made ahead so Share still runs inside the tap */
+            cardPromise.catch(() => {});
             dlg.showModal();
         }
 
