@@ -65,48 +65,56 @@
     {
       "name": "Vietcombank",
       "icon": "bank",
+      "logo": "assets/banks/vietcombank.png",
       "account": "0721000647118",
       "qr": "https://img.vietqr.io/image/vietcombank-0721000647118-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "TPBank",
       "icon": "bank",
+      "logo": "assets/banks/tpbank.png",
       "account": "0968046804",
       "qr": "https://img.vietqr.io/image/tpbank-0968046804-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "VIB",
       "icon": "bank",
+      "logo": "assets/banks/vib.png",
       "account": "968046804",
       "qr": "https://img.vietqr.io/image/vib-968046804-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "VIB",
       "icon": "bank",
+      "logo": "assets/banks/vib.png",
       "account": "096804",
       "qr": "https://img.vietqr.io/image/vib-096804-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "VPBank",
       "icon": "bank",
+      "logo": "assets/banks/vpbank.png",
       "account": "0968046804",
       "qr": "https://img.vietqr.io/image/vpbank-0968046804-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "Cake by VPBank",
       "icon": "bank",
+      "logo": "assets/banks/cake.png",
       "account": "0968046804",
       "qr": "https://img.vietqr.io/image/cake-0968046804-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "BIDV",
       "icon": "bank",
+      "logo": "assets/banks/bidv.png",
       "account": "8882753467",
       "qr": "https://img.vietqr.io/image/bidv-8882753467-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
       "name": "OCB",
       "icon": "bank",
+      "logo": "assets/banks/ocb.png",
       "account": "0968046804",
       "qr": "https://img.vietqr.io/image/ocb-0968046804-print.png?accountName=TRAN%20TIEN%20DAT"
     }
