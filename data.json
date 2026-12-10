@@ -81,6 +81,12 @@
       "qr": "https://img.vietqr.io/image/vib-968046804-print.png?accountName=TRAN%20TIEN%20DAT"
     },
     {
+      "name": "VIB",
+      "icon": "bank",
+      "account": "096804",
+      "qr": "https://img.vietqr.io/image/vib-096804-print.png?accountName=TRAN%20TIEN%20DAT"
+    },
+    {
       "name": "VPBank",
       "icon": "bank",
       "account": "0968046804",
